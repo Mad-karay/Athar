@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS User
 (
-  username VARCHAR(512) PRIMARY KEY,
+  name VARCHAR(50) PRIMARY KEY,
   password VARCHAR(72) 
 );
 
@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS Project (
   id INTEGER PRIMARY KEY,
   title VARCHAR(1024) UNIQUE NOT NULL,
   description VARCHAR(4028)
+  FOREIGN KEY(user_name) REFERENCES User(username)
 );
 
 CREATE TABLE IF NOT EXISTS ProjectResource (
