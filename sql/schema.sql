@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS User
+(
+  username VARCHAR(512) PRIMARY KEY,
+  password VARCHAR(72) 
+);
+
+
+CREATE TABLE IF NOT EXISTS Project (
+  id INTEGER PRIMARY KEY,
+  title VARCHAR(1024) UNIQUE NOT NULL,
+  description VARCHAR(4028)
+);
+
+CREATE TABLE IF NOT EXISTS ProjectResource (
+  id INTEGER PRIMARY KEY,
+  FOREIGN KEY(project_id) REFERENCES Project(id) 
+);
