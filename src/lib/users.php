@@ -1,8 +1,6 @@
 <?php
 
-enum sqli_error_code: int {
- case duplicate_entry = 1062;
-}
+require_once "mysql_error.php";
 
 function user_create(string $username, string $password): mysqli_result {
  try{
