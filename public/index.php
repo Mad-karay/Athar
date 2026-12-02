@@ -1,12 +1,12 @@
 <?php
-require_once '../src/lib/db.php';
 
-$pdo = db();
-$sql = "SELECT name FROM Users WHERE id = :id";
+$db = new mysqli(getenv("DB_HOST") , getenv("MYSQL_USER") , getenv("MYSQL_PASSWORD") , getenv("MYSQL_DATABASE") );
+$results =  $db->execute_query("SELECT * FROM Projects");
 
-$stmt = $pdo->prepare($sql);
-$stmt->execute(['id' => 1]);
-
-$user = $stmt->fetch();
-
-echo $user['name'];
+foreach ($results as $row ) {
+  printf("<p>Table id: %d</p>", $row["id"]);
+  printf("<p>Table Title: %s</p>", $row["title"]);
+  printf("<p>Table Public: %d</p>", $row["is_public"]);
+  echo "<hr>";
+}
+?>

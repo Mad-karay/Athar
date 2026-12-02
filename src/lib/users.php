@@ -1,21 +1,24 @@
 <?php
-require_once 'db.php';
 
-function user_create(string $username, string $password): int {
-    $pdo = db(); 
+enum sqli_error_code: int {
+ case duplicate_entry = 1062;
+}
 
+function user_create(string $username, string $password): mysqli_result {
+ try{
+    $mysql = new mysqli(getenv("DB_HOST"), getenv("MYSQL_USER"), getenv("MYSQL_PASSWORD"), getenv("MYSQL_DATABASE"));
     $hashed_pass = password_hash($password, PASSWORD_DEFAULT);
 
-    $s_stmt = $pdo->prepare('INSERT INTO Users (name, password_hash) VALUES (?, ?)');
-    try {
-        $s_stmt->execute([$username, $hashed_pass]);
-    } catch (PDOException $e) {
-        if($e->errorInfo[1] === 1062){
-            return -1;
-        }
-    }
-        
-    return $pdo->lastInserId();
+    return $mysql->execute_query('INSERT INTO Users (name, password_hash) VALUES (?, ?)', [$usernamm , $password_hash]);
+ catch(mysqli_sql_exception $exception) {
+    $errcode = $exception->getCode();
 
+    if($errcode == sqli_error_code::duplicate_entry)  {
+      echo "<p>Duplicate Entry please enter a different Username";
+      die;
+    }
+    throw $exception;
+
+ }
 }
 
