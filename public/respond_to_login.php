@@ -19,7 +19,7 @@
  
  $session_uuid = ($session_row->num_rows == 1) ? 
                   $session_row->fetch_assoc()["id"] : 
-                  $mysql->execute_query("INSERT INTO Sessions VALUES (UUID_TO_BIN(UUID()) , ?)" , [$user_row["id"]]);
+                  $mysql->execute_query("INSERT INTO Sessions VALUES (UUID_TO_BIN(UUID()) , ?)" , [$user_row["id"]])["id"];
 
  if(is_null($user_row)) {
   die;
