@@ -1,7 +1,7 @@
 INSERT INTO Users(name,password_hash)
   VALUES
-    ( 'ahmed', '123456'),
-    ( 'saleh', 'hesoyam'); 
+    ( 'ahmed', '$2y$10$nvNJHiJg0WGvWUJoYlb15eoK20DSsmsCnQ6BLSI9l96kp9oyOcGUW'), -- 123456
+    ( 'saleh', '$2a$12$y5NFd7lUXC4FhWFaoUQkde.pXVoK9BXS3kZGhqAekg2jmwmbBIiK2'); -- hesoyam 
 
 INSERT INTO Projects( user_id, title, is_public)
   VALUES
