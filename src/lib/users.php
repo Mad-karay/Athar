@@ -1,22 +1,42 @@
 <?php
 
-require_once "mysql_error.php";
+require_once "mysql_err.php";
+require_once "db.php";
 
-function user_create(string $username, string $password): mysqli_result {
- try{
-    $mysql = new mysqli(getenv("DB_HOST"), getenv("MYSQL_USER"), getenv("MYSQL_PASSWORD"), getenv("MYSQL_DATABASE"));
-    $hashed_pass = password_hash($password, PASSWORD_DEFAULT);
+function user_create(string $username, string $password): int {
+    try {
+        $mysql = db();
+        $hashed_pass = password_hash($password, PASSWORD_DEFAULT);
 
-    return $mysql->execute_query('INSERT INTO Users (name, password_hash) VALUES (?, ?)', [$usernamm , $password_hash]);
- catch(mysqli_sql_exception $exception) {
-    $errcode = $exception->getCode();
+        $mysql->execute_query(
+            'INSERT INTO Users (name, password_hash) VALUES (?, ?)',
+            [$username, $hashed_pass]
+        );
 
-    if($errcode == sqli_error_code::duplicate_entry)  {
-      echo "<p>Duplicate Entry please enter a different Username";
-      die;
+        return (int) $mysql->insert_id;
+
+    } catch (mysqli_sql_exception $exception) {
+        if ($exception->getCode() === mysqli_error_code::duplicate_entry) {
+            throw new RuntimeException('Username already taken.', 409);
+        }
+        throw $exception;
     }
-    throw $exception;
-
- }
 }
 
+function user_login(string $username, string $password): ?array {
+    $mysql = db();
+
+    $result = $mysql->execute_query(
+        'SELECT id, name, password_hash FROM Users WHERE name = ? LIMIT 1',
+        [$username]
+    );
+
+    $user = $result->fetch_assoc();
+
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+        return null;
+    }
+
+    unset($user['password_hash']);
+    return $user;
+}
