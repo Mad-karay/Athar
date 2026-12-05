@@ -1,14 +1,22 @@
 <?php
 require_once '../src/lib/db.php';
+require_once '../src/lib/blocks.php';
+
+if (!function_exists('e')) {
+    function e(?string $s): string {
+        return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
+    }
+}
 
 $uuid = $_GET['uuid'] ?? null;
 $id   = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 $project = null;
 $other_projects = [];
+$blocks = [];
 $error = null;
 
-// check the format first
+// check the format first.
 $uuid_ok = is_string($uuid)
     && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid);
 
@@ -22,7 +30,7 @@ if (!$uuid_ok) {
     try {
         $mysql = db();
 
-        // who does this session belong to?
+        // which user is this sesssion
         $session = $mysql->execute_query(
             'SELECT user_id FROM Sessions WHERE id = UUID_TO_BIN(?)',
             [$uuid]
@@ -34,7 +42,7 @@ if (!$uuid_ok) {
         } else {
             $user_id = (int) $session['user_id'];
 
-            // fetch the project only if it belongs to that user
+            // get the project if it belongs to that user
             $project = $mysql->execute_query(
                 'SELECT id, title, description, is_public FROM Projects WHERE id = ? AND user_id = ?',
                 [$id, $user_id]
@@ -44,11 +52,13 @@ if (!$uuid_ok) {
                 http_response_code(404);
                 $error = 'Project not found.';
             } else {
-                // the users other projects
+                // all the other projects.
                 $other_projects = $mysql->execute_query(
                     'SELECT id, title FROM Projects WHERE user_id = ? AND id <> ? ORDER BY id',
                     [$user_id, $id]
                 )->fetch_all(MYSQLI_ASSOC);
+
+                $blocks = block_list($id);
             }
         }
     } catch (mysqli_sql_exception $exception) {
@@ -58,7 +68,6 @@ if (!$uuid_ok) {
     }
 }
 
-// helper to build links that keep the uuid.
 function link_to(string $page, array $params): string {
     return e($page . '?' . http_build_query($params));
 }
@@ -86,6 +95,13 @@ function link_to(string $page, array $params): string {
         <h1><?= e($project['title']) ?></h1>
         <p><strong>Description:</strong> <?= e($project['description']) ?></p>
         <p><strong>Public:</strong> <?= $project['is_public'] ? 'Yes ✅' : 'No ❌' ?></p>
+        <p><a href="<?= link_to('project_edit.php', ['uuid' => $uuid, 'id' => (int) $project['id']]) ?>">Edit project</a></p>
+
+        <?php foreach ($blocks as $block): ?>
+            <?php if ($block['type'] === 'text'): ?>
+                <p><?= nl2br(e($block['content'])) ?></p>
+            <?php endif; ?>
+        <?php endforeach; ?>
         <hr>
 
         <h2>Other projects</h2>

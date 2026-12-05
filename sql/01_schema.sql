@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS Users (
-  id INTEGER PRIMARY KEY AUTO_INCREMENT, 
+  id INTEGER PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(50) UNIQUE NOT NULL,
   password_hash CHAR(255) NOT NULL
 );
@@ -14,9 +14,13 @@ CREATE TABLE IF NOT EXISTS Projects (
 );
 
 CREATE TABLE IF NOT EXISTS Blocks (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTO_INCREMENT,
   project_id INTEGER NOT NULL,
-  FOREIGN KEY(project_id) REFERENCES Projects(id) 
+  sort_order INTEGER NOT NULL,
+  type ENUM('text', 'image', 'video') NOT NULL,
+  content TEXT,
+  file_path VARCHAR(255),
+  FOREIGN KEY(project_id) REFERENCES Projects(id)
 );
 
 CREATE TABLE IF NOT EXISTS Sessions(

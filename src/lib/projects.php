@@ -21,3 +21,12 @@ function project_create(int $user_id, string $title, string $description, bool $
         throw $exception;
     }
 }
+
+function project_get(int $project_id, int $user_id): ?array {
+    $project = db()->execute_query(
+        'SELECT id, title, description, is_public FROM Projects WHERE id = ? AND user_id = ?',
+        [$project_id, $user_id]
+    )->fetch_assoc();
+
+    return $project ?: null;
+}
