@@ -1,66 +1,108 @@
+<?php
+require_once '../src/lib/db.php';
+
+$uuid = $_GET['uuid'] ?? null;
+$id   = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+$project = null;
+$other_projects = [];
+$error = null;
+
+// check the format first
+$uuid_ok = is_string($uuid)
+    && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid);
+
+if (!$uuid_ok) {
+    http_response_code(400);
+    $error = 'Please login normally.';
+} elseif ($id === false || $id === null) {
+    http_response_code(400);
+    $error = 'Invalid project id.';
+} else {
+    try {
+        $mysql = db();
+
+        // who does this session belong to?
+        $session = $mysql->execute_query(
+            'SELECT user_id FROM Sessions WHERE id = UUID_TO_BIN(?)',
+            [$uuid]
+        )->fetch_assoc();
+
+        if ($session === null) {
+            http_response_code(401);
+            $error = 'Session not found. Please login again.';
+        } else {
+            $user_id = (int) $session['user_id'];
+
+            // fetch the project only if it belongs to that user
+            $project = $mysql->execute_query(
+                'SELECT id, title, description, is_public FROM Projects WHERE id = ? AND user_id = ?',
+                [$id, $user_id]
+            )->fetch_assoc();
+
+            if ($project === null) {
+                http_response_code(404);
+                $error = 'Project not found.';
+            } else {
+                // the users other projects
+                $other_projects = $mysql->execute_query(
+                    'SELECT id, title FROM Projects WHERE user_id = ? AND id <> ? ORDER BY id',
+                    [$user_id, $id]
+                )->fetch_all(MYSQLI_ASSOC);
+            }
+        }
+    } catch (mysqli_sql_exception $exception) {
+        error_log($exception->getMessage());
+        http_response_code(500);
+        $error = 'Something went wrong. Please try again later.';
+    }
+}
+
+// helper to build links that keep the uuid.
+function link_to(string $page, array $params): string {
+    return e($page . '?' . http_build_query($params));
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title>Page View</title>
-    <script>
-    document.getElementsByClassName("want-to-keep-uuid").forEach(element => {
-      element.href += window.location.search;
-    });
-    </script>
+    <meta charset="UTF-8">
+    <title>Athar - <?= $error !== null ? 'Project' : e($project['title']) ?></title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
-    <a class="want-to-keep-uuid" href="main_menu.php"><button>Back</button></a>
+    <?php if ($uuid_ok): ?>
+        <a href="<?= link_to('main_menu.php', ['uuid' => $uuid]) ?>">&larr; Back</a>
+    <?php else: ?>
+        <a href="index.html">&larr; Login</a>
+    <?php endif; ?>
     <hr>
-    <?php
-    require_once "../src/lib/db.php";
-    list($id) = sscanf($_GET["id"], "%d");
-    $uuid = $_GET["uuid"];
 
-    if (is_null($uuid) || is_null($id)) {
-        echo "Please go back and retry again";
-        die;
-    }
+    <?php if ($error !== null): ?>
+        <p><?= e($error) ?></p>
+    <?php else: ?>
+        <h1><?= e($project['title']) ?></h1>
+        <p><strong>Description:</strong> <?= e($project['description']) ?></p>
+        <p><strong>Public:</strong> <?= $project['is_public'] ? 'Yes ✅' : 'No ❌' ?></p>
+        <hr>
 
-    $user_projects = db()->execute_query(
-        "SELECT Projects.* FROM Sessions " .
-            "JOIN Projects ON Sessions.user_id = Projects.user_id " .
-            "WHERE Sessions.id = UUID_TO_BIN(?)",
-        [$uuid]
-    )->fetch_all(MYSQLI_ASSOC);
-
-    $current_project = null;
-
-    foreach ($user_projects as $key => $row) {
-        if ($row["id"] == $id) {
-            $current_project = $row;
-            unset($user_projects[$key]);
-            break;
-        }
-    }
-
-    printf(
-        "<p>Project Title: %s</p>\n" .
-            "<p>Project Description: %s</p>\n" .
-            "<p>Project is_public: %s</p><hr>",
-        $current_project["title"],
-        $current_project["description"],
-        $current_project["is_public"]
-    );
-
-
-    echo "Other Projects: ";
-    echo "<ul shape='circle'>";
-    foreach ($user_projects as $row) {
-        printf(
-            "<li><a onclick=\"window.location.search = change_page_to_another_id(window.location , %d)\">%s</a></li>",
-            $row["id"],
-            $row["title"]
-        );
-    }
-    echo "</ul>";
-    ?>
+        <h2>Other projects</h2>
+        <?php if (count($other_projects) === 0): ?>
+            <p>No other projects.</p>
+        <?php else: ?>
+            <ul>
+                <?php foreach ($other_projects as $row): ?>
+                    <li>
+                        <a href="<?= link_to('project_view.php', ['uuid' => $uuid, 'id' => (int) $row['id']]) ?>">
+                            <?= e($row['title']) ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    <?php endif; ?>
 </body>
 
 </html>

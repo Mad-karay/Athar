@@ -20,7 +20,7 @@
   )->fetch_assoc();
   printf("<h1>Welcome %s</h1>", $user_row["name"]);
   ?>
-  <a href="create_project.html"><button>Add Project</button></a>
+  <a href="create_project.html?uuid=<?= htmlspecialchars($uuid, ENT_QUOTES) ?>"><button>Add Project</button></a>
   <hr>
   <!-- Here will The Project list. -->
   <table>
