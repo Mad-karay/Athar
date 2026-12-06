@@ -13,5 +13,6 @@ services:
     volumes:
       - dbdata:/var/lib/mysql
       - ./sql:/docker-entrypoint-initdb.d:z
+      - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
 volumes:
   dbdata:

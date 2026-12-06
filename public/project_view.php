@@ -16,7 +16,6 @@ $other_projects = [];
 $blocks = [];
 $error = null;
 
-// check the format first.
 $uuid_ok = is_string($uuid)
     && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid);
 
@@ -30,7 +29,6 @@ if (!$uuid_ok) {
     try {
         $mysql = db();
 
-        // which user is this sesssion
         $session = $mysql->execute_query(
             'SELECT user_id FROM Sessions WHERE id = UUID_TO_BIN(?)',
             [$uuid]
@@ -42,7 +40,6 @@ if (!$uuid_ok) {
         } else {
             $user_id = (int) $session['user_id'];
 
-            // get the project if it belongs to that user
             $project = $mysql->execute_query(
                 'SELECT id, title, description, is_public FROM Projects WHERE id = ? AND user_id = ?',
                 [$id, $user_id]
@@ -52,7 +49,6 @@ if (!$uuid_ok) {
                 http_response_code(404);
                 $error = 'Project not found.';
             } else {
-                // all the other projects.
                 $other_projects = $mysql->execute_query(
                     'SELECT id, title FROM Projects WHERE user_id = ? AND id <> ? ORDER BY id',
                     [$user_id, $id]
@@ -100,6 +96,20 @@ function link_to(string $page, array $params): string {
         <?php foreach ($blocks as $block): ?>
             <?php if ($block['type'] === 'text'): ?>
                 <p><?= nl2br(e($block['content'])) ?></p>
+            <?php elseif ($block['type'] === 'image'): ?>
+                <figure>
+                    <img src="<?= e($block['file_path']) ?>" alt="<?= e($block['content']) ?>" style="max-width: 100%;">
+                    <?php if ($block['content'] !== null && $block['content'] !== ''): ?>
+                        <figcaption><?= e($block['content']) ?></figcaption>
+                    <?php endif; ?>
+                </figure>
+            <?php elseif ($block['type'] === 'video'): ?>
+                <figure>
+                    <video src="<?= e($block['file_path']) ?>" controls style="max-width: 100%;"></video>
+                    <?php if ($block['content'] !== null && $block['content'] !== ''): ?>
+                        <figcaption><?= e($block['content']) ?></figcaption>
+                    <?php endif; ?>
+                </figure>
             <?php endif; ?>
         <?php endforeach; ?>
         <hr>

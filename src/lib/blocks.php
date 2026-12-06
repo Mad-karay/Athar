@@ -1,6 +1,6 @@
 <?php
 
-require_once 'db.php';
+require_once __DIR__ . '/db.php';
 
 function block_list(int $project_id): array {
     return db()->execute_query(
@@ -22,17 +22,35 @@ function block_add_text(int $project_id, string $content): int {
     return (int) $mysql->insert_id;
 }
 
-function block_delete(int $block_id, int $user_id): bool {
+function block_add_media(int $project_id, string $type, string $file_path, string $caption): int {
     $mysql = db();
 
     $mysql->execute_query(
-        'DELETE Blocks FROM Blocks ' .
+        "INSERT INTO Blocks (project_id, sort_order, type, content, file_path) " .
+        "SELECT ?, COALESCE(MAX(sort_order), 0) + 1, ?, ?, ? FROM Blocks WHERE project_id = ?",
+        [$project_id, $type, $caption, $file_path, $project_id]
+    );
+
+    return (int) $mysql->insert_id;
+}
+
+function block_delete(int $block_id, int $user_id): ?string {
+    $mysql = db();
+
+    $block = $mysql->execute_query(
+        'SELECT Blocks.file_path FROM Blocks ' .
         'JOIN Projects ON Blocks.project_id = Projects.id ' .
         'WHERE Blocks.id = ? AND Projects.user_id = ?',
         [$block_id, $user_id]
-    );
+    )->fetch_assoc();
 
-    return $mysql->affected_rows > 0;
+    if ($block === null) {
+        return null;
+    }
+
+    $mysql->execute_query('DELETE FROM Blocks WHERE id = ?', [$block_id]);
+
+    return (string) ($block['file_path'] ?? '');
 }
 
 function block_move(int $block_id, int $user_id, string $direction): bool {

@@ -3,7 +3,6 @@
 require_once '../../src/lib/users.php';
 require_once '../../src/lib/blocks.php';
 
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo "Should not be called with something else than post method";
@@ -29,10 +28,19 @@ try {
         exit;
     }
 
-    if (!block_delete($block_id, $user_id)) {
+    $file_path = block_delete($block_id, $user_id);
+
+    if ($file_path === null) {
         http_response_code(404);
         echo "Block not found.";
         exit;
+    }
+
+    if ($file_path !== '' && str_starts_with($file_path, 'uploads/') && !str_contains($file_path, '..')) {
+        $full_path = __DIR__ . '/../' . $file_path;
+        if (is_file($full_path)) {
+            unlink($full_path);
+        }
     }
 
     header('Location: /project_edit.php?' . http_build_query(['uuid' => $uuid, 'id' => $project_id]));

@@ -3,6 +3,7 @@ require_once '../src/lib/users.php';
 require_once '../src/lib/projects.php';
 require_once '../src/lib/blocks.php';
 
+// escape anything that goes into HTML
 if (!function_exists('e')) {
     function e(?string $s): string {
         return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
@@ -26,7 +27,7 @@ try {
         http_response_code(400);
         $error = 'Invalid project id.';
     } else {
-        // only the owner can open the edit page
+        // only the owner allowed to edit
         $project = project_get($id, $user_id);
 
         if ($project === null) {
@@ -75,12 +76,22 @@ function link_to(string $page, array $params): string {
         </form>
         <hr>
 
+        <h2>Add image or video</h2>
+        <form action="actions/add_media.php" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
+            <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
+            <label>File: <input type="file" name="media" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" required></label>
+            <label>Caption: <input type="text" name="caption"></label>
+            <input type="submit" value="Upload">
+        </form>
+        <hr>
+
         <h2>Blocks</h2>
         <?php if (count($blocks) === 0): ?>
+            <p>No blocks yet.</p>
         <?php endif; ?>
 
         <?php foreach ($blocks as $block): ?>
-            <!-- One form per block; each button picks which action it sends to. -->
             <form action="actions/move_block.php" method="post">
                 <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
                 <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
@@ -88,8 +99,12 @@ function link_to(string $page, array $params): string {
 
                 <?php if ($block['type'] === 'text'): ?>
                     <p><?= nl2br(e($block['content'])) ?></p>
-                <?php else: ?>
-                    <p>[<?= e($block['type']) ?> block]</p>
+                <?php elseif ($block['type'] === 'image'): ?>
+                    <img src="<?= e($block['file_path']) ?>" alt="<?= e($block['content']) ?>" style="max-width: 300px;">
+                    <p><?= e($block['content']) ?></p>
+                <?php elseif ($block['type'] === 'video'): ?>
+                    <video src="<?= e($block['file_path']) ?>" controls style="max-width: 300px;"></video>
+                    <p><?= e($block['content']) ?></p>
                 <?php endif; ?>
 
                 <button name="direction" value="up">&uarr;</button>
