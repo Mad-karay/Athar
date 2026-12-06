@@ -69,6 +69,18 @@ function link_to(string $page, array $params): string {
 
         <h1>Editing: <?= e($project['title']) ?></h1>
 
+        <form action="actions/update_project.php" method="post">
+            <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
+            <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
+            <fieldset>
+                <legend>project info</legend>
+                <label>Project title: <input type="text" name="title" value="<?= e($project['title']) ?>" required></label>
+                <label>Description: <input type="text" name="desc" value="<?= e($project['description']) ?>" required></label>
+                <label>Public: <input type="checkbox" name="public" <?= $project['is_public'] ? 'checked' : '' ?>></label>
+                <input type="submit" value="Save">
+            </fieldset>
+        </form>
+
         <form action="actions/add_block.php" method="post">
             <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
             <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
@@ -83,8 +95,8 @@ function link_to(string $page, array $params): string {
             <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
             <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
             <fieldset>
-                <legend>add image or video</legend>
-                <label>File: <input type="file" name="media" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" required></label>
+                <legend>add image or video or sound</legend>
+                <label>File: <input type="file" name="media" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/wav" required></label>
                 <div id="preview"></div>
                 <label>Caption: <input type="text" name="caption"></label>
                 <input type="submit" value="Upload">
@@ -111,6 +123,9 @@ function link_to(string $page, array $params): string {
                     <p><?= e($block['content']) ?></p>
                 <?php elseif ($block['type'] === 'video'): ?>
                     <video src="<?= e($block['file_path']) ?>" controls style="max-width: 300px;"></video>
+                    <p><?= e($block['content']) ?></p>
+                <?php elseif ($block['type'] === 'audio'): ?>
+                    <audio src="<?= e($block['file_path']) ?>" controls></audio>
                     <p><?= e($block['content']) ?></p>
                 <?php endif; ?>
 

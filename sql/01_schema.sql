@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS Blocks (
   id INTEGER PRIMARY KEY AUTO_INCREMENT,
   project_id INTEGER NOT NULL,
   sort_order INTEGER NOT NULL,
-  type ENUM('text', 'image', 'video') NOT NULL,
+  type ENUM('text', 'image', 'video', 'audio') NOT NULL,
   content TEXT,
   file_path VARCHAR(255),
   FOREIGN KEY(project_id) REFERENCES Projects(id)

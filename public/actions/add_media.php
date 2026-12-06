@@ -11,6 +11,10 @@ $allowed = [
     'image/webp' => ['image', 'webp'],
     'video/mp4'  => ['video', 'mp4'],
     'video/webm' => ['video', 'webm'],
+    'audio/mpeg' => ['audio', 'mp3'],
+    'audio/ogg'  => ['audio', 'ogg'],
+    'audio/wav'  => ['audio', 'wav'],
+    'audio/x-wav' => ['audio', 'wav'],
 ];
 $max_bytes = 50 * 1024 * 1024;
 
@@ -72,7 +76,7 @@ try {
 
     if (!isset($allowed[$mime])) {
         http_response_code(415);
-        echo "Only JPG, PNG, GIF, WEBP, MP4 and WEBM files are allowed.";
+        echo "Only JPG, PNG, GIF, WEBP, MP4, WEBM, MP3, OGG and WAV files are allowed.";
         exit;
     }
 

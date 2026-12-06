@@ -30,3 +30,18 @@ function project_get(int $project_id, int $user_id): ?array {
 
     return $project ?: null;
 }
+
+function project_update(int $project_id, int $user_id, string $title, string $description, bool $is_public): void {
+    try {
+        db()->execute_query(
+            'UPDATE Projects SET title = ?, description = ?, is_public = ? WHERE id = ? AND user_id = ?',
+            [$title, $description, (int) $is_public, $project_id, $user_id]
+        );
+
+    } catch (mysqli_sql_exception $exception) {
+        if ($exception->getCode() === mysqli_error_code::duplicate_entry->value) {
+            throw new RuntimeException('Project already registered.', 409);
+        }
+        throw $exception;
+    }
+}

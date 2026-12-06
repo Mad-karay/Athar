@@ -1,3 +1,5 @@
+/* btop-like terminal look */
+/* selectors used: html tag (body, a, h1...), id (#search, #preview), class (.desc, .error) */
 :root {
   --bg: #0f1419;
   --fg: #c9d1d9;
@@ -22,6 +24,7 @@ body {
 a { color: var(--cyan); }
 hr { border: 0; border-top: 1px solid var(--dim); }
 img, video { max-width: 100%; border: 1px solid var(--dim); }
+audio { width: 100%; }
 figcaption { color: var(--dim); }
 
 h1 { color: var(--green); font-size: 1.4rem; }
@@ -29,6 +32,7 @@ h1::before { content: "> "; color: var(--dim); }
 h2 { color: var(--yellow); font-size: 1rem; }
 h2::before { content: "## "; color: var(--dim); }
 
+/* panels with the title in the border, like btop */
 fieldset {
   border: 1px solid var(--green);
   border-radius: 4px;
@@ -37,6 +41,7 @@ fieldset {
 }
 legend { color: var(--yellow); padding: 0 0.5rem; }
 
+/* forms */
 label { display: block; margin-bottom: 0.75rem; }
 input, textarea, button {
   font: inherit;
@@ -52,24 +57,30 @@ input[type="text"], input[type="password"], input[type="search"], textarea {
 }
 input:focus, textarea:focus { border-color: var(--green); outline: none; }
 
+/* buttons flip colors on hover, like a selected row in btop */
 button, input[type="submit"] { cursor: pointer; }
 button:hover, input[type="submit"]:hover { background: var(--fg); color: var(--bg); }
 
+/* list */
 ul { list-style-type: square; }
 li::marker { color: var(--green); }
 
+/* id selectors */
 #search { margin-bottom: 1rem; }
 #preview img, #preview video { max-width: 300px; }
 
+/* class selectors */
 .error { color: var(--red); }
 .desc { color: var(--dim); }
 
+/* table */
 table { width: 100%; border-collapse: collapse; }
 th { color: var(--dim); text-align: left; }
 th, td { padding: 0.3rem 0.5rem; vertical-align: top; }
 tr:has(td):hover { background: var(--green); color: var(--bg); }
 tr:hover a { color: var(--bg); }
 
+/* hide the description column on small screens */
 @media (max-width: 40rem) {
   .desc { display: none; }
 }

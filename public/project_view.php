@@ -111,6 +111,13 @@ function link_to(string $page, array $params): string {
                         <figcaption><?= e($block['content']) ?></figcaption>
                     <?php endif; ?>
                 </figure>
+            <?php elseif ($block['type'] === 'audio'): ?>
+                <figure>
+                    <audio src="<?= e($block['file_path']) ?>" controls></audio>
+                    <?php if ($block['content'] !== null && $block['content'] !== ''): ?>
+                        <figcaption><?= e($block['content']) ?></figcaption>
+                    <?php endif; ?>
+                </figure>
             <?php endif; ?>
         <?php endforeach; ?>
         <hr>
