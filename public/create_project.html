@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Athar - Add Project</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -11,10 +12,13 @@
 
   <form action="actions/create_project.php" method="post">
     <input type="hidden" name="uuid" id="uuid">
-    <label>Project title: <input type="text" name="title" required></label>
-    <label>Description: <input type="text" name="desc" required></label>
-    <label>Public: <input type="checkbox" name="public"></label>
-    <input type="submit" name="submit" value="submit">
+    <fieldset>
+      <legend>new project</legend>
+      <label>Project title: <input type="text" name="title" required></label>
+      <label>Description: <input type="text" name="desc" required></label>
+      <label>Public: <input type="checkbox" name="public"></label>
+      <input type="submit" name="submit" value="submit">
+    </fieldset>
   </form>
 
   <script>

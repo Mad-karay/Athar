@@ -73,6 +73,7 @@ function link_to(string $page, array $params): string {
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Athar - <?= $error !== null ? 'Project' : e($project['title']) ?></title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -86,7 +87,7 @@ function link_to(string $page, array $params): string {
     <hr>
 
     <?php if ($error !== null): ?>
-        <p><?= e($error) ?></p>
+        <p class="error"><?= e($error) ?></p>
     <?php else: ?>
         <h1><?= e($project['title']) ?></h1>
         <p><strong>Description:</strong> <?= e($project['description']) ?></p>

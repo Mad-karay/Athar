@@ -52,39 +52,44 @@ function link_to(string $page, array $params): string {
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Athar - Edit <?= $error !== null ? 'Project' : e($project['title']) ?></title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/app.js" defer></script>
 </head>
 
 <body>
     <?php if ($error !== null): ?>
         <a href="index.html">&larr; Login</a>
         <hr>
-        <p><?= e($error) ?></p>
+        <p class="error"><?= e($error) ?></p>
     <?php else: ?>
         <a href="<?= link_to('project_view.php', ['uuid' => $uuid, 'id' => (int) $project['id']]) ?>">&larr; Back to project</a>
         <hr>
 
         <h1>Editing: <?= e($project['title']) ?></h1>
 
-        <h2>Add text</h2>
         <form action="actions/add_block.php" method="post">
             <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
             <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
-            <label>Text: <textarea name="content" rows="4" required></textarea></label>
-            <input type="submit" value="Add">
+            <fieldset>
+                <legend>add text</legend>
+                <label>Text: <textarea name="content" rows="4" required></textarea></label>
+                <input type="submit" value="Add">
+            </fieldset>
         </form>
-        <hr>
 
-        <h2>Add image or video</h2>
         <form action="actions/add_media.php" method="post" enctype="multipart/form-data">
             <input type="hidden" name="uuid" value="<?= e($uuid) ?>">
             <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
-            <label>File: <input type="file" name="media" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" required></label>
-            <label>Caption: <input type="text" name="caption"></label>
-            <input type="submit" value="Upload">
+            <fieldset>
+                <legend>add image or video</legend>
+                <label>File: <input type="file" name="media" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" required></label>
+                <div id="preview"></div>
+                <label>Caption: <input type="text" name="caption"></label>
+                <input type="submit" value="Upload">
+            </fieldset>
         </form>
-        <hr>
 
         <h2>Blocks</h2>
         <?php if (count($blocks) === 0): ?>
@@ -97,6 +102,8 @@ function link_to(string $page, array $params): string {
                 <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
                 <input type="hidden" name="block_id" value="<?= (int) $block['id'] ?>">
 
+                <fieldset>
+                <legend><?= e($block['type']) ?></legend>
                 <?php if ($block['type'] === 'text'): ?>
                     <p><?= nl2br(e($block['content'])) ?></p>
                 <?php elseif ($block['type'] === 'image'): ?>
@@ -110,8 +117,8 @@ function link_to(string $page, array $params): string {
                 <button name="direction" value="up">&uarr;</button>
                 <button name="direction" value="down">&darr;</button>
                 <button formaction="actions/delete_block.php" onclick="return confirm('Delete this block?')">Delete</button>
+                </fieldset>
             </form>
-            <hr>
         <?php endforeach; ?>
     <?php endif; ?>
 </body>

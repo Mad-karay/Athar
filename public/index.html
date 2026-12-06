@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Athar</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <form action="actions/login.php" method="post">
-    <label>Username: <input type="text" name="username" required></label>
-    <label>Password: <input type="password" name="password" required></label>
-    <input type="submit" name="submit" value="login">
+    <fieldset>
+      <legend>athar login</legend>
+      <label>Username: <input type="text" name="username" required></label>
+      <label>Password: <input type="password" name="password" required></label>
+      <input type="submit" name="submit" value="login">
+    </fieldset>
   </form>
 </body>
 </html>
